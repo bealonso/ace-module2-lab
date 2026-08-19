@@ -18,6 +18,45 @@ export function b2bOrder () {
     if (utils.isChallengeEnabled(challenges.rceChallenge) || utils.isChallengeEnabled(challenges.rceOccupyChallenge)) {
       const orderLinesData = body.orderLinesData || ''
       try {
+        if (typeof orderLinesData !== 'string') {
+          throw new Error('Invalid input type')
+        }
+
+        const forbiddenChars = ['[', ']', '`', '\\']
+        for (const char of forbiddenChars) {
+          if (orderLinesData.includes(char)) {
+            throw new Error('Dangerous input detected')
+          }
+        }
+
+        const lowercaseInput = orderLinesData.toLowerCase()
+        const forbiddenWords = [
+          'constructor',
+          'prototype',
+          '__proto__',
+          'process',
+          'require',
+          'global',
+          'function',
+          'eval',
+          'child_process',
+          'exec',
+          'spawn',
+          'import',
+          'reflect',
+          'object',
+          'this',
+          'arguments',
+          'symbol',
+          'proxy'
+        ]
+
+        for (const word of forbiddenWords) {
+          if (lowercaseInput.includes(word)) {
+            throw new Error('Dangerous input detected')
+          }
+        }
+
         const sandbox = { safeEval, orderLinesData }
         vm.createContext(sandbox)
         vm.runInContext('safeEval(orderLinesData)', sandbox, { timeout: 2000 })
